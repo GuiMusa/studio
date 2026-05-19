@@ -19,7 +19,6 @@ export const GameManager: React.FC = () => {
   const [room, setRoom] = useState<Room | null>(null);
   const [hasAnswered, setHasAnswered] = useState(false);
 
-  // Generate 6-char room code
   const generateRoomCode = () => {
     return Math.random().toString(36).substring(2, 8).toUpperCase();
   };
@@ -43,7 +42,6 @@ export const GameManager: React.FC = () => {
     };
     setRoom(newRoom);
 
-    // Simulation: Add a bot
     setTimeout(() => {
       setRoom(prev => {
         if (!prev) return prev;
@@ -87,6 +85,27 @@ export const GameManager: React.FC = () => {
     });
   };
 
+  const restartGame = () => {
+    setRoom(prev => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        status: 'LOBBY',
+        currentQuestionIndex: 0,
+        questions: [],
+        players: prev.players.map(p => ({ 
+          ...p, 
+          score: 0, 
+          lastAnswerIndex: undefined, 
+          lastResponseTime: undefined 
+        })),
+        currentWinnerId: undefined,
+        roundFact: undefined
+      };
+    });
+    setHasAnswered(false);
+  };
+
   const handleAnswer = (index: number, responseTime: number) => {
     if (!currentUser || !room) return;
     setHasAnswered(true);
@@ -101,7 +120,6 @@ export const GameManager: React.FC = () => {
       };
     });
 
-    // Simulation: Le bot répond
     setTimeout(() => {
       setRoom(prev => {
         if (!prev) return prev;
@@ -117,7 +135,6 @@ export const GameManager: React.FC = () => {
           p.id === 'bot1' ? { ...p, lastAnswerIndex: botAns, lastResponseTime: botTime } : p
         );
 
-        // Calcul automatique du gagnant (le plus rapide avec la bonne réponse)
         const question = prev.questions[prev.currentQuestionIndex];
         const correctOnes = updatedPlayers
           .filter(p => p.lastAnswerIndex === question.correctIndex)
@@ -135,7 +152,6 @@ export const GameManager: React.FC = () => {
     }, 1500);
   };
 
-  // Chargement du fait IA et transition automatique vers Recap
   useEffect(() => {
     if (room?.status === 'JUDGING' && room.questions[room.currentQuestionIndex]) {
       const country = room.questions[room.currentQuestionIndex].countryName;
@@ -143,7 +159,6 @@ export const GameManager: React.FC = () => {
         setRoom(prev => prev ? { ...prev, roundFact: result.fact } : prev);
       });
 
-      // Transition automatique vers ROUND_RECAP après 6 secondes
       const timer = setTimeout(() => {
         setRoom(prev => {
           if (!prev) return prev;
@@ -159,7 +174,6 @@ export const GameManager: React.FC = () => {
     }
   }, [room?.status, room?.currentQuestionIndex]);
 
-  // Transition automatique vers Quiz suivant ou Résultats
   useEffect(() => {
     if (room?.status === 'ROUND_RECAP') {
       const timer = setTimeout(() => {
@@ -248,7 +262,7 @@ export const GameManager: React.FC = () => {
       );
 
     case 'RESULTS':
-      return <ResultsView players={room.players} onRestart={leaveRoom} onQuit={leaveRoom} />;
+      return <ResultsView players={room.players} onRestart={restartGame} onQuit={leaveRoom} />;
 
     default:
       return <HomeView onCreateRoom={createRoom} onJoinRoom={joinRoom} />;
