@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Question, Player } from '@/lib/game-types';
-import { Trophy, Globe2, UserCheck } from 'lucide-react';
+import { Globe2, UserCheck } from 'lucide-react';
 
 interface QuizViewProps {
   question: Question;

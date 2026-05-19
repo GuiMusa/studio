@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -31,33 +31,35 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ players, onRestart, on
         </header>
 
         <div className="grid grid-cols-1 gap-6">
-          <Card className="glass-panel border-primary/30 relative overflow-hidden">
-            <div className="absolute top-0 right-0 p-8 opacity-5">
-              <Trophy className="h-64 w-64 text-primary" />
-            </div>
-            <CardContent className="p-10 flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
-              <div className="flex items-center gap-6">
-                <div className="relative">
-                  <Avatar className="h-24 w-24 border-4 border-primary shadow-2xl">
-                    <AvatarFallback className="bg-primary/20 text-primary text-3xl font-bold">
-                      {winner.nickname.substring(0, 2).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="absolute -bottom-2 -right-2 bg-yellow-500 text-yellow-950 p-2 rounded-full shadow-lg">
-                    <Medal className="h-6 w-6" />
+          {winner && (
+            <Card className="glass-panel border-primary/30 relative overflow-hidden">
+              <div className="absolute top-0 right-0 p-8 opacity-5">
+                <Trophy className="h-64 w-64 text-primary" />
+              </div>
+              <CardContent className="p-10 flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+                <div className="flex items-center gap-6">
+                  <div className="relative">
+                    <Avatar className="h-24 w-24 border-4 border-primary shadow-2xl">
+                      <AvatarFallback className="bg-primary/20 text-primary text-3xl font-bold">
+                        {winner.nickname.substring(0, 2).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="absolute -bottom-2 -right-2 bg-yellow-500 text-yellow-950 p-2 rounded-full shadow-lg">
+                      <Medal className="h-6 w-6" />
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <span className="text-xs font-bold text-primary uppercase tracking-widest">Maître Géo</span>
+                    <h2 className="text-5xl font-headline font-bold">{winner.nickname}</h2>
                   </div>
                 </div>
-                <div className="space-y-1">
-                  <span className="text-xs font-bold text-primary uppercase tracking-widest">Maître Géo</span>
-                  <h2 className="text-5xl font-headline font-bold">{winner.nickname}</h2>
+                <div className="text-center md:text-right">
+                  <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Points</span>
+                  <p className="text-7xl font-headline font-bold text-primary">{winner.score}</p>
                 </div>
-              </div>
-              <div className="text-center md:text-right">
-                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Points</span>
-                <p className="text-7xl font-headline font-bold text-primary">{winner.score}</p>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+          )}
 
           <Card className="glass-panel border-white/5">
             <CardContent className="p-0">
@@ -82,7 +84,7 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ players, onRestart, on
 
         <footer className="flex flex-col sm:flex-row gap-4 pt-4">
           <Button onClick={onRestart} size="lg" className="flex-1 h-16 text-xl font-bold shadow-lg shadow-primary/20">
-            <RefreshCw className="mr-2 h-6 w-6" /> Rejouer (Mêmes joueurs)
+            <RefreshCw className="mr-2 h-6 w-6" /> Rejouer
           </Button>
           <Button onClick={onNewGame} variant="outline" size="lg" className="flex-1 h-16 text-xl font-bold border-white/10">
             <Home className="mr-2 h-6 w-6" /> Nouvelle Partie

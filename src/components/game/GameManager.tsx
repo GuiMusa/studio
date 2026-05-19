@@ -1,15 +1,14 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { SetupView } from './SetupView';
 import { QuizView } from './QuizView';
 import { JudgingView } from './JudgingView';
 import { ResultsView } from './ResultsView';
-import { GameState, Player, Question } from '@/lib/game-types';
+import { GameState, Player } from '@/lib/game-types';
 import { getRandomQuestions } from '@/lib/questions-data';
 import { learnCountryFacts } from '@/ai/flows/learn-country-facts';
 import { playRevealSound, playResultsSound } from '@/lib/sounds';
-import { Toaster } from '@/components/ui/toaster';
 
 const TOTAL_QUESTIONS = 10;
 
@@ -90,7 +89,7 @@ export const GameManager: React.FC = () => {
   };
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen">
       {game.status === 'SETUP' && <SetupView onStart={startGame} />}
       
       {game.status === 'QUIZ' && (
@@ -119,8 +118,6 @@ export const GameManager: React.FC = () => {
           onNewGame={resetGame} 
         />
       )}
-      
-      <Toaster />
-    </main>
+    </div>
   );
 };
