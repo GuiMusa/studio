@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { learnCountryFacts } from '@/ai/flows/learn-country-facts';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Trophy, Globe2 } from 'lucide-react';
+import { playRevealSound } from '@/lib/sounds';
 
 export const GameManager: React.FC = () => {
   const { toast } = useToast();
@@ -141,6 +142,8 @@ export const GameManager: React.FC = () => {
           .sort((a, b) => (a.lastResponseTime || 999999) - (b.lastResponseTime || 999999));
 
         const winnerId = correctOnes.length > 0 ? correctOnes[0].id : null;
+
+        playRevealSound(); // Déclenchement du son de révélation
 
         return { 
           ...prev, 
