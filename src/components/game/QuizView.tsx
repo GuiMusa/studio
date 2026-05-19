@@ -1,18 +1,20 @@
 "use client";
 
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
-import { Question, Player } from '@/lib/game-types';
-import { Globe2, UserCheck } from 'lucide-react';
+import { Question, Player, PlayerResponse } from '@/lib/game-types';
+import { Globe2, Timer, CheckCircle2 } from 'lucide-react';
 
 interface QuizViewProps {
   question: Question;
   questionNumber: number;
   totalQuestions: number;
   players: Player[];
-  onWin: (playerId: string | null) => void;
+  timeLimit: number;
+  onComplete: (responses: PlayerResponse[]) => void;
 }
 
 export const QuizView: React.FC<QuizViewProps> = ({ 
@@ -20,36 +22,83 @@ export const QuizView: React.FC<QuizViewProps> = ({
   questionNumber, 
   totalQuestions, 
   players, 
-  onWin 
+  timeLimit,
+  onComplete
 }) => {
+  const [timeLeft, setTimeLeft] = useState(timeLimit);
+  const [responses, setResponses] = useState<PlayerResponse[]>([]);
+  const startTime = useRef(Date.now());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 0) {
+          clearInterval(timer);
+          onComplete(responses);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [responses, onComplete]);
+
+  const handleResponse = (playerId: string, optionIndex: number) => {
+    if (responses.find(r => r.playerId === playerId)) return;
+
+    const newResponse: PlayerResponse = {
+      playerId,
+      optionIndex,
+      timestamp: Date.now() - startTime.current
+    };
+
+    const newResponses = [...responses, newResponse];
+    setResponses(newResponses);
+
+    if (newResponses.length === players.length) {
+      onComplete(newResponses);
+    }
+  };
+
   return (
-    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 md:p-8">
-      <div className="w-full max-w-5xl space-y-8">
-        <header className="flex items-center justify-between gap-4 bg-card/40 p-4 rounded-xl border border-white/5 backdrop-blur-sm">
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4">
+      <div className="w-full max-w-6xl space-y-6">
+        <div className="flex items-center justify-between gap-4 glass-panel p-4 rounded-xl">
           <div className="flex flex-col">
-            <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">Question</span>
-            <span className="text-2xl font-headline font-bold text-foreground">
+            <span className="text-xs font-bold text-muted-foreground uppercase">Question</span>
+            <span className="text-2xl font-headline font-bold">
               {questionNumber} <span className="text-muted-foreground text-sm">/ {totalQuestions}</span>
             </span>
           </div>
-          <Badge variant="secondary" className="bg-primary/10 text-primary border-none text-md px-4 py-1">
-            Mode Local
+          
+          <div className="flex-1 max-w-md px-8">
+            <div className="flex items-center justify-between mb-1">
+              <span className="flex items-center gap-1 text-xs font-bold text-muted-foreground uppercase">
+                <Timer className="w-3 h-3" /> Temps restant
+              </span>
+              <span className={`text-sm font-bold ${timeLeft < 5 ? 'text-destructive animate-pulse' : 'text-primary'}`}>
+                {timeLeft}s
+              </span>
+            </div>
+            <Progress value={(timeLeft / timeLimit) * 100} className="h-2" />
+          </div>
+
+          <Badge variant="outline" className="border-secondary/20 text-secondary">
+            {responses.length} / {players.length} réponses
           </Badge>
-        </header>
+        </div>
 
         <Card className="glass-panel border-primary/20 overflow-hidden shadow-2xl">
-          <CardHeader className="text-center py-12 px-6 bg-gradient-to-b from-primary/5 to-transparent border-b border-white/5">
-            <div className="mb-4 inline-flex p-3 rounded-full bg-secondary/10 text-secondary">
-              <Globe2 className="h-8 w-8" />
-            </div>
-            <CardTitle className="text-3xl md:text-4xl font-headline font-semibold leading-tight">
+          <CardHeader className="text-center py-10 px-6 bg-primary/5">
+            <CardTitle className="text-2xl md:text-3xl font-headline font-semibold">
               {question.text}
             </CardTitle>
           </CardHeader>
-          <CardContent className="p-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CardContent className="p-6">
+            <div className="grid grid-cols-2 gap-4">
               {question.options.map((option, idx) => (
-                <div key={idx} className="h-16 flex items-center justify-center text-xl font-medium border border-white/10 rounded-xl bg-white/5">
+                <div key={idx} className="p-4 flex items-center justify-center text-lg font-medium border border-white/10 rounded-xl bg-white/5">
                   <span className="opacity-50 font-mono mr-4">{String.fromCharCode(65 + idx)}</span>
                   {option}
                 </div>
@@ -58,27 +107,31 @@ export const QuizView: React.FC<QuizViewProps> = ({
           </CardContent>
         </Card>
 
-        <div className="space-y-4">
-          <h3 className="text-center text-muted-foreground font-bold uppercase tracking-widest text-xs">Qui a répondu correctement en premier ?</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {players.map(player => (
-              <Button 
-                key={player.id} 
-                onClick={() => onWin(player.id)}
-                variant="outline"
-                className="h-16 text-lg font-bold border-secondary/20 hover:bg-secondary/10 hover:border-secondary transition-all"
-              >
-                <UserCheck className="mr-2 h-5 w-5" /> {player.nickname}
-              </Button>
-            ))}
-            <Button 
-              onClick={() => onWin(null)} 
-              variant="ghost" 
-              className="h-16 text-muted-foreground hover:text-foreground"
-            >
-              Personne
-            </Button>
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {players.map(player => {
+            const hasAnswered = responses.find(r => r.playerId === player.id);
+            return (
+              <div key={player.id} className={`glass-panel p-4 rounded-xl border-2 transition-all ${hasAnswered ? 'border-green-500/50 bg-green-500/10' : 'border-white/5'}`}>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="font-bold text-sm truncate">{player.nickname}</span>
+                  {hasAnswered && <CheckCircle2 className="w-4 h-4 text-green-500" />}
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  {['A', 'B', 'C', 'D'].map((label, idx) => (
+                    <Button
+                      key={label}
+                      disabled={!!hasAnswered}
+                      onClick={() => handleResponse(player.id, idx)}
+                      variant={hasAnswered?.optionIndex === idx ? 'default' : 'outline'}
+                      className="h-10 text-xs font-bold"
+                    >
+                      {label}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

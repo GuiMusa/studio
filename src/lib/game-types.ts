@@ -4,6 +4,12 @@ export type Player = {
   score: number;
 };
 
+export type PlayerResponse = {
+  playerId: string;
+  optionIndex: number;
+  timestamp: number; // Temps écoulé en ms depuis le début de la question
+};
+
 export type Question = {
   id: number;
   text: string;
@@ -19,6 +25,6 @@ export type GameState = {
   status: GameStatus;
   currentQuestionIndex: number;
   questions: Question[];
-  currentWinnerId?: string | null;
+  currentResponses: PlayerResponse[];
   roundFact?: string;
 };

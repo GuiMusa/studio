@@ -4,15 +4,15 @@
 
 @layer base {
   :root {
-    --background: 210 22% 12%; /* #181F25 Deep Blue */
+    --background: 210 22% 12%;
     --foreground: 0 0% 98%;
     --card: 210 22% 15%;
     --card-foreground: 0 0% 98%;
     --popover: 210 22% 12%;
     --popover-foreground: 0 0% 98%;
-    --primary: 210 100% 60%; /* #3399FF Electric Blue */
+    --primary: 210 100% 60%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 180 80% 45%; /* #17CFCF Cyan */
+    --secondary: 180 80% 45%;
     --secondary-foreground: 210 22% 12%;
     --muted: 210 22% 20%;
     --muted-foreground: 210 10% 70%;
@@ -37,9 +37,10 @@
   h1, h2, h3, h4, h5, h6 {
     font-family: 'Space Grotesk', sans-serif;
   }
-  .font-headline {
-    font-family: 'Space Grotesk', sans-serif;
-  }
+}
+
+.font-headline {
+  font-family: 'Space Grotesk', sans-serif;
 }
 
 .glass-panel {

@@ -1,23 +1,25 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { SetupView } from './SetupView';
 import { QuizView } from './QuizView';
 import { JudgingView } from './JudgingView';
 import { ResultsView } from './ResultsView';
-import { GameState, Player } from '@/lib/game-types';
+import { GameState, Player, PlayerResponse } from '@/lib/game-types';
 import { getRandomQuestions } from '@/lib/questions-data';
 import { learnCountryFacts } from '@/ai/flows/learn-country-facts';
 import { playRevealSound, playResultsSound } from '@/lib/sounds';
 
 const TOTAL_QUESTIONS = 10;
+const ROUND_TIME = 20;
 
 export const GameManager: React.FC = () => {
   const [game, setGame] = useState<GameState>({
     players: [],
     status: 'SETUP',
     currentQuestionIndex: 0,
-    questions: []
+    questions: [],
+    currentResponses: []
   });
 
   const startGame = (players: Player[]) => {
@@ -25,22 +27,28 @@ export const GameManager: React.FC = () => {
       players,
       status: 'QUIZ',
       questions: getRandomQuestions(TOTAL_QUESTIONS),
-      currentQuestionIndex: 0
+      currentQuestionIndex: 0,
+      currentResponses: []
     });
   };
 
-  const handlePointAttribution = (winnerId: string | null) => {
+  const handleAllResponded = (responses: PlayerResponse[]) => {
     const currentQuestion = game.questions[game.currentQuestionIndex];
     
-    // Jouer le son de révélation
-    playRevealSound();
-
+    // Calcul des points
+    const correctPlayers = responses.filter(r => r.optionIndex === currentQuestion.correctIndex);
+    
     setGame(prev => ({
       ...prev,
       status: 'FACT',
-      currentWinnerId: winnerId,
-      players: prev.players.map(p => p.id === winnerId ? { ...p, score: p.score + 1 } : p)
+      currentResponses: responses,
+      players: prev.players.map(p => {
+        const isCorrect = correctPlayers.some(cp => cp.playerId === p.id);
+        return isCorrect ? { ...p, score: p.score + 1 } : p;
+      })
     }));
+
+    playRevealSound();
 
     // Charger le fait IA
     learnCountryFacts({ countryName: currentQuestion.countryName }).then(result => {
@@ -59,7 +67,7 @@ export const GameManager: React.FC = () => {
         ...prev,
         status: 'QUIZ',
         currentQuestionIndex: nextIdx,
-        currentWinnerId: undefined,
+        currentResponses: [],
         roundFact: undefined
       };
     });
@@ -71,8 +79,7 @@ export const GameManager: React.FC = () => {
       status: 'SETUP',
       currentQuestionIndex: 0,
       questions: [],
-      currentWinnerId: undefined,
-      roundFact: undefined
+      currentResponses: []
     });
   };
 
@@ -83,7 +90,7 @@ export const GameManager: React.FC = () => {
       status: 'QUIZ',
       questions: getRandomQuestions(TOTAL_QUESTIONS),
       currentQuestionIndex: 0,
-      currentWinnerId: undefined,
+      currentResponses: [],
       roundFact: undefined
     }));
   };
@@ -98,14 +105,16 @@ export const GameManager: React.FC = () => {
           questionNumber={game.currentQuestionIndex + 1}
           totalQuestions={TOTAL_QUESTIONS}
           players={game.players}
-          onWin={handlePointAttribution}
+          timeLimit={ROUND_TIME}
+          onComplete={handleAllResponded}
         />
       )}
 
       {game.status === 'FACT' && (
         <JudgingView 
           question={game.questions[game.currentQuestionIndex]}
-          winner={game.players.find(p => p.id === game.currentWinnerId)}
+          players={game.players}
+          responses={game.currentResponses}
           aiFact={game.roundFact}
           onNext={nextQuestion}
         />
