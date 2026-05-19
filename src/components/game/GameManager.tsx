@@ -24,7 +24,6 @@ export const GameManager: React.FC = () => {
     return Math.random().toString(36).substring(2, 8).toUpperCase();
   };
 
-  // Mock Socket interaction: Create Room
   const createRoom = (nickname: string) => {
     const host: Player = {
       id: 'p1',
@@ -44,17 +43,16 @@ export const GameManager: React.FC = () => {
     };
     setRoom(newRoom);
 
-    // Simulation: Add a bot after 3 seconds
+    // Simulation: Add a bot
     setTimeout(() => {
       setRoom(prev => {
         if (!prev) return prev;
         const bot: Player = { id: 'bot1', nickname: 'BotExplorer', score: 0, isHost: false };
         return { ...prev, players: [...prev.players, bot] };
       });
-    }, 3000);
+    }, 2000);
   };
 
-  // Mock Socket interaction: Join Room
   const joinRoom = (nickname: string, code: string) => {
     const player: Player = {
       id: 'p2',
@@ -78,7 +76,6 @@ export const GameManager: React.FC = () => {
     setRoom(mockRoom);
   };
 
-  // Mock Socket interaction: Start Game
   const startGame = () => {
     if (!room) return;
     const questions = getRandomQuestions(10);
@@ -90,22 +87,21 @@ export const GameManager: React.FC = () => {
     });
   };
 
-  // Mock Socket interaction: Answer Question
   const handleAnswer = (index: number, responseTime: number) => {
     if (!currentUser || !room) return;
     setHasAnswered(true);
 
     setRoom(prev => {
       if (!prev) return prev;
-      const updatedPlayers = prev.players.map(p => {
-        if (p.id === currentUser.id) {
-          return { ...p, lastAnswerIndex: index, lastResponseTime: responseTime };
-        }
-        return p;
-      });
-      return { ...prev, players: updatedPlayers };
+      return {
+        ...prev,
+        players: prev.players.map(p => 
+          p.id === currentUser.id ? { ...p, lastAnswerIndex: index, lastResponseTime: responseTime } : p
+        )
+      };
     });
 
+    // Simulation: Le bot répond
     setTimeout(() => {
       setRoom(prev => {
         if (!prev) return prev;
@@ -113,63 +109,84 @@ export const GameManager: React.FC = () => {
         if (!bot) return prev;
         
         const q = prev.questions[prev.currentQuestionIndex];
-        const botCorrect = Math.random() > 0.3;
+        const botCorrect = Math.random() > 0.4;
         const botAns = botCorrect ? q.correctIndex : (q.correctIndex + 1) % 4;
+        const botTime = 5000 + Math.random() * 8000;
 
-        const updatedPlayers = prev.players.map(p => {
-          if (p.id === 'bot1') {
-            return { ...p, lastAnswerIndex: botAns, lastResponseTime: 8000 + Math.random() * 5000 };
-          }
-          return p;
-        });
-        
-        return { ...prev, players: updatedPlayers, status: 'JUDGING' };
+        const updatedPlayers = prev.players.map(p => 
+          p.id === 'bot1' ? { ...p, lastAnswerIndex: botAns, lastResponseTime: botTime } : p
+        );
+
+        // Calcul automatique du gagnant (le plus rapide avec la bonne réponse)
+        const question = prev.questions[prev.currentQuestionIndex];
+        const correctOnes = updatedPlayers
+          .filter(p => p.lastAnswerIndex === question.correctIndex)
+          .sort((a, b) => (a.lastResponseTime || 999999) - (b.lastResponseTime || 999999));
+
+        const winnerId = correctOnes.length > 0 ? correctOnes[0].id : null;
+
+        return { 
+          ...prev, 
+          players: updatedPlayers, 
+          status: 'JUDGING',
+          currentWinnerId: winnerId
+        };
       });
-    }, 2000);
+    }, 1500);
   };
 
-  // Effect to load AI fact when entering judging phase
+  // Chargement du fait IA et transition automatique vers Recap
   useEffect(() => {
     if (room?.status === 'JUDGING' && room.questions[room.currentQuestionIndex]) {
       const country = room.questions[room.currentQuestionIndex].countryName;
       learnCountryFacts({ countryName: country }).then(result => {
         setRoom(prev => prev ? { ...prev, roundFact: result.fact } : prev);
       });
+
+      // Transition automatique vers ROUND_RECAP après 6 secondes
+      const timer = setTimeout(() => {
+        setRoom(prev => {
+          if (!prev) return prev;
+          const winnerId = prev.currentWinnerId;
+          const updatedPlayers = prev.players.map(p => 
+            p.id === winnerId ? { ...p, score: p.score + 1 } : p
+          );
+          return { ...prev, players: updatedPlayers, status: 'ROUND_RECAP' };
+        });
+      }, 6000);
+
+      return () => clearTimeout(timer);
     }
-  }, [room?.status, room?.currentQuestionIndex, room?.questions]);
+  }, [room?.status, room?.currentQuestionIndex]);
 
-  // Mock Socket interaction: Judge winner
-  const handleJudge = (winnerId: string | null) => {
-    if (!room) return;
+  // Transition automatique vers Quiz suivant ou Résultats
+  useEffect(() => {
+    if (room?.status === 'ROUND_RECAP') {
+      const timer = setTimeout(() => {
+        setRoom(prev => {
+          if (!prev) return prev;
+          const nextIdx = prev.currentQuestionIndex + 1;
+          const isEnd = nextIdx >= 10;
+          setHasAnswered(false);
 
-    setRoom(prev => {
-      if (!prev) return prev;
-      const updatedPlayers = prev.players.map(p => {
-        if (p.id === winnerId) {
-          return { ...p, score: p.score + 1 };
-        }
-        return p;
-      });
-      return { ...prev, players: updatedPlayers, status: 'ROUND_RECAP', currentWinnerId: winnerId };
-    });
+          if (isEnd) {
+            return { ...prev, status: 'RESULTS' };
+          } else {
+            return { 
+              ...prev, 
+              status: 'QUIZ', 
+              currentQuestionIndex: nextIdx, 
+              players: prev.players.map(p => ({ ...p, lastAnswerIndex: undefined, lastResponseTime: undefined })), 
+              currentWinnerId: undefined, 
+              roundFact: undefined 
+            };
+          }
+        });
+      }, 3000);
 
-    setTimeout(() => {
-      setRoom(prev => {
-        if (!prev) return prev;
-        const nextIdx = prev.currentQuestionIndex + 1;
-        const isEnd = nextIdx >= 10;
-        
-        setHasAnswered(false);
-
-        if (isEnd) {
-          return { ...prev, status: 'RESULTS' };
-        } else {
-          const resetPlayers = prev.players.map(p => ({ ...p, lastAnswerIndex: undefined, lastResponseTime: undefined }));
-          return { ...prev, status: 'QUIZ', currentQuestionIndex: nextIdx, players: resetPlayers, currentWinnerId: undefined, roundFact: undefined };
-        }
-      });
-    }, 3000);
-  };
+      return () => clearTimeout(timer);
+    }
+  }, [room?.status]);
 
   const leaveRoom = () => {
     setRoom(null);
@@ -201,10 +218,9 @@ export const GameManager: React.FC = () => {
     case 'JUDGING':
       return (
         <JudgingView 
-          isHost={currentUser.isHost} 
           question={room.questions[room.currentQuestionIndex]} 
           players={room.players} 
-          onJudge={handleJudge}
+          winnerId={room.currentWinnerId}
           aiFact={room.roundFact}
         />
       );
