@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect } from 'react';
 import { HomeView } from './HomeView';
 import { LobbyView } from './LobbyView';
 import { QuizView } from './QuizView';
 import { JudgingView } from './JudgingView';
 import { ResultsView } from './ResultsView';
-import { GameState, Room, Player, Question } from '@/lib/game-types';
+import { Room, Player } from '@/lib/game-types';
 import { getRandomQuestions } from '@/lib/questions-data';
 import { useToast } from '@/hooks/use-toast';
 import { learnCountryFacts } from '@/ai/flows/learn-country-facts';
@@ -56,7 +56,6 @@ export const GameManager: React.FC = () => {
 
   // Mock Socket interaction: Join Room
   const joinRoom = (nickname: string, code: string) => {
-    // In a real app, we would verify with server
     const player: Player = {
       id: 'p2',
       nickname,
@@ -96,7 +95,6 @@ export const GameManager: React.FC = () => {
     if (!currentUser || !room) return;
     setHasAnswered(true);
 
-    // Update local player state
     setRoom(prev => {
       if (!prev) return prev;
       const updatedPlayers = prev.players.map(p => {
@@ -108,7 +106,6 @@ export const GameManager: React.FC = () => {
       return { ...prev, players: updatedPlayers };
     });
 
-    // Mock bot answering immediately
     setTimeout(() => {
       setRoom(prev => {
         if (!prev) return prev;
@@ -116,7 +113,7 @@ export const GameManager: React.FC = () => {
         if (!bot) return prev;
         
         const q = prev.questions[prev.currentQuestionIndex];
-        const botCorrect = Math.random() > 0.3; // 70% chance bot is right
+        const botCorrect = Math.random() > 0.3;
         const botAns = botCorrect ? q.correctIndex : (q.correctIndex + 1) % 4;
 
         const updatedPlayers = prev.players.map(p => {
@@ -126,7 +123,6 @@ export const GameManager: React.FC = () => {
           return p;
         });
         
-        // Transition to JUDGING when everyone has "answered"
         return { ...prev, players: updatedPlayers, status: 'JUDGING' };
       });
     }, 2000);
@@ -140,7 +136,7 @@ export const GameManager: React.FC = () => {
         setRoom(prev => prev ? { ...prev, roundFact: result.fact } : prev);
       });
     }
-  }, [room?.status, room?.currentQuestionIndex]);
+  }, [room?.status, room?.currentQuestionIndex, room?.questions]);
 
   // Mock Socket interaction: Judge winner
   const handleJudge = (winnerId: string | null) => {
@@ -157,7 +153,6 @@ export const GameManager: React.FC = () => {
       return { ...prev, players: updatedPlayers, status: 'ROUND_RECAP', currentWinnerId: winnerId };
     });
 
-    // After 3 seconds of recap, move to next question or end
     setTimeout(() => {
       setRoom(prev => {
         if (!prev) return prev;
@@ -169,7 +164,6 @@ export const GameManager: React.FC = () => {
         if (isEnd) {
           return { ...prev, status: 'RESULTS' };
         } else {
-          // Reset round data
           const resetPlayers = prev.players.map(p => ({ ...p, lastAnswerIndex: undefined, lastResponseTime: undefined }));
           return { ...prev, status: 'QUIZ', currentQuestionIndex: nextIdx, players: resetPlayers, currentWinnerId: undefined, roundFact: undefined };
         }

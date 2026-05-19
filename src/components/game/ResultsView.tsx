@@ -1,5 +1,5 @@
 import React from 'react';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
+import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
@@ -28,9 +28,9 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ players, onRestart, on
           <p className="text-xl text-muted-foreground">Félicitations à tous les explorateurs</p>
         </header>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6">
           {/* Winner Hero Card */}
-          <Card className="md:col-span-3 glass-panel border-primary/30 relative overflow-hidden">
+          <Card className="glass-panel border-primary/30 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-8 opacity-5">
               <Trophy className="h-64 w-64 text-primary" />
             </div>
@@ -59,39 +59,37 @@ export const ResultsView: React.FC<ResultsViewProps> = ({ players, onRestart, on
           </Card>
 
           {/* Ranking List */}
-          <div className="md:col-span-3">
-            <Card className="glass-panel border-white/5">
-              <CardHeader className="bg-white/5 border-b border-white/5">
-                <CardTitle className="text-lg font-headline flex items-center gap-2">
-                  <Star className="h-5 w-5 text-secondary" /> Tableau de bord final
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="divide-y divide-white/5">
-                  {sortedPlayers.map((player, idx) => (
-                    <div key={player.id} className="flex items-center justify-between p-5 hover:bg-white/5 transition-colors">
-                      <div className="flex items-center gap-4">
-                        <span className={`text-xl font-headline font-bold w-6 ${idx === 0 ? 'text-yellow-500' : idx === 1 ? 'text-slate-400' : idx === 2 ? 'text-amber-600' : 'text-muted-foreground'}`}>
-                          {idx + 1}.
-                        </span>
-                        <Avatar className="h-10 w-10 border border-white/10">
-                          <AvatarFallback className="bg-muted text-foreground font-bold">
-                            {player.nickname.substring(0, 2).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <span className="text-lg font-medium">{player.nickname}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                         <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5">
-                           {player.score} points
-                         </Badge>
-                      </div>
+          <Card className="glass-panel border-white/5">
+            <CardHeader className="bg-white/5 border-b border-white/5">
+              <CardTitle className="text-lg font-headline flex items-center gap-2">
+                <Star className="h-5 w-5 text-secondary" /> Tableau de bord final
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <div className="divide-y divide-white/5">
+                {sortedPlayers.map((player, idx) => (
+                  <div key={player.id} className="flex items-center justify-between p-5 hover:bg-white/5 transition-colors">
+                    <div className="flex items-center gap-4">
+                      <span className={`text-xl font-headline font-bold w-6 ${idx === 0 ? 'text-yellow-500' : idx === 1 ? 'text-slate-400' : idx === 2 ? 'text-amber-600' : 'text-muted-foreground'}`}>
+                        {idx + 1}.
+                      </span>
+                      <Avatar className="h-10 w-10 border border-white/10">
+                        <AvatarFallback className="bg-muted text-foreground font-bold">
+                          {player.nickname.substring(0, 2).toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <span className="text-lg font-medium">{player.nickname}</span>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                    <div className="flex items-center gap-2">
+                       <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5">
+                         {player.score} points
+                       </Badge>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <footer className="flex flex-col sm:flex-row gap-4 pt-4">

@@ -20,8 +20,19 @@ const LearnCountryFactsOutputSchema = z.object({
 });
 export type LearnCountryFactsOutput = z.infer<typeof LearnCountryFactsOutputSchema>;
 
+/**
+ * Wrapper function for the country facts flow with error handling for quota limits.
+ */
 export async function learnCountryFacts(input: LearnCountryFactsInput): Promise<LearnCountryFactsOutput> {
-  return learnCountryFactsFlow(input);
+  try {
+    return await learnCountryFactsFlow(input);
+  } catch (error) {
+    console.warn('AI Flow failed (likely quota exhaustion or connection issue):', error);
+    // Return a fallback fact so the game experience remains stable even without AI
+    return { 
+      fact: `Saviez-vous que le ${input.countryName} possède une histoire et une culture fascinantes ? (Fait indisponible pour le moment en raison des limites de l'IA)` 
+    };
+  }
 }
 
 const learnCountryFactsPrompt = ai.definePrompt({
