@@ -10,6 +10,8 @@ import { GameState, Room, Player, Question } from '@/lib/game-types';
 import { getRandomQuestions } from '@/lib/questions-data';
 import { useToast } from '@/hooks/use-toast';
 import { learnCountryFacts } from '@/ai/flows/learn-country-facts';
+import { Card, CardHeader, CardTitle } from '@/components/ui/card';
+import { Trophy, XCircle } from 'lucide-react';
 
 export const GameManager: React.FC = () => {
   const { toast } = useToast();
