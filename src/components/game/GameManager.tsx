@@ -11,7 +11,7 @@ import { getRandomQuestions } from '@/lib/questions-data';
 import { useToast } from '@/hooks/use-toast';
 import { learnCountryFacts } from '@/ai/flows/learn-country-facts';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
-import { Trophy, XCircle } from 'lucide-react';
+import { Trophy, Globe2 } from 'lucide-react';
 
 export const GameManager: React.FC = () => {
   const { toast } = useToast();
@@ -232,12 +232,16 @@ export const GameManager: React.FC = () => {
           <Card className="max-w-md w-full glass-panel text-center animate-in zoom-in-95 duration-300 border-secondary/40">
             <CardHeader className="space-y-4">
               <div className="mx-auto w-20 h-20 bg-secondary/10 rounded-full flex items-center justify-center border-2 border-secondary/20">
-                {winner ? <Trophy className="w-10 h-10 text-secondary" /> : <XCircle className="w-10 h-10 text-destructive" />}
+                {winner ? (
+                  <Trophy className="w-10 h-10 text-secondary" />
+                ) : (
+                  <Globe2 className="w-10 h-10 text-primary animate-pulse" />
+                )}
               </div>
               <CardTitle className="text-3xl font-headline font-bold">
-                {winner ? `${winner.nickname} gagne !` : "Aucun gagnant"}
+                {winner ? `${winner.nickname} gagne !` : "Question suivante..."}
               </CardTitle>
-              <p className="text-muted-foreground">Préparation de la prochaine question...</p>
+              {winner && <p className="text-muted-foreground">Préparation de la prochaine question...</p>}
             </CardHeader>
           </Card>
         </div>

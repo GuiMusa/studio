@@ -3,7 +3,6 @@ import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Player, Question } from '@/lib/game-types';
 import { CheckCircle2, Trophy, Info, Sparkles, Timer } from 'lucide-react';
-import { Progress } from '@/components/ui/progress';
 
 interface JudgingViewProps {
   question: Question;
@@ -45,18 +44,13 @@ export const JudgingView: React.FC<JudgingViewProps> = ({ question, players, win
           
           <CardContent className="p-6 space-y-8">
             <div className="text-center space-y-4 py-4">
-              {winner ? (
+              {winner && (
                 <div className="animate-in zoom-in-50 duration-500">
                   <div className="inline-flex p-4 rounded-full bg-yellow-500/20 text-yellow-500 mb-4 ring-4 ring-yellow-500/10">
                     <Trophy className="h-12 w-12" />
                   </div>
                   <h3 className="text-3xl font-headline font-bold text-primary">{winner.nickname} est le plus rapide !</h3>
                   <p className="text-muted-foreground">Répondu en {(winner.lastResponseTime! / 1000).toFixed(2)}s</p>
-                </div>
-              ) : (
-                <div className="animate-in fade-in duration-500">
-                  <h3 className="text-2xl font-headline font-bold text-destructive">Personne n'a trouvé !</h3>
-                  <p className="text-muted-foreground italic">Pas de point attribué cette fois.</p>
                 </div>
               )}
             </div>
@@ -82,7 +76,7 @@ export const JudgingView: React.FC<JudgingViewProps> = ({ question, players, win
                     </div>
                   ))
                 ) : (
-                  <p className="text-center text-sm text-muted-foreground py-2 italic">Aucune bonne réponse</p>
+                  <p className="text-center text-sm text-muted-foreground py-2 italic">Analyse des réponses terminée</p>
                 )}
               </div>
             </div>
