@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import { learnCountryFacts } from '@/ai/flows/learn-country-facts';
 import { Card, CardHeader, CardTitle } from '@/components/ui/card';
 import { Trophy, Globe2 } from 'lucide-react';
-import { playRevealSound } from '@/lib/sounds';
+import { playRevealSound, playResultsSound } from '@/lib/sounds';
 
 export const GameManager: React.FC = () => {
   const { toast } = useToast();
@@ -143,7 +143,7 @@ export const GameManager: React.FC = () => {
 
         const winnerId = correctOnes.length > 0 ? correctOnes[0].id : null;
 
-        playRevealSound(); // Déclenchement du son de révélation
+        playRevealSound();
 
         return { 
           ...prev, 
@@ -202,6 +202,12 @@ export const GameManager: React.FC = () => {
       }, 3000);
 
       return () => clearTimeout(timer);
+    }
+  }, [room?.status]);
+
+  useEffect(() => {
+    if (room?.status === 'RESULTS') {
+      playResultsSound();
     }
   }, [room?.status]);
 
